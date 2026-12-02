@@ -5,7 +5,7 @@
 # https://artifacthub.io/docs/topics/repositories/helm-plugins/
 
 version: 0.1.0
-name: helm-agent-preflight
+name: preflight
 displayName: "Helm Preflight — Offline Chart Qualification"
 createdAt: "2026-12-01T00:00:00Z"
 description: >-
