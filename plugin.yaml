@@ -1,5 +1,5 @@
 name: preflight
-version: 0.1.0
+version: 0.1.1
 usage: "helm preflight upgrade --from <baseline> --to <candidate> [flags]"
 description: |-
   Offline Helm upgrade qualification with deterministic security checks.
