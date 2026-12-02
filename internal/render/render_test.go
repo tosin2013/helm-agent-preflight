@@ -47,6 +47,59 @@ metadata:
 			input:     "",
 			wantCount: 0,
 		},
+		{
+			// Helm prefixes every document section with "# Source: <file>".
+			// Without stripping these, only the first resource is parsed because
+			// every subsequent section starts with "#" after the "\n---" split.
+			name: "helm source comments do not drop subsequent resources",
+			input: `---
+# Source: mychart/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: my-sa
+  namespace: default
+---
+# Source: mychart/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: my-role
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get"]
+---
+# Source: mychart/templates/rbac.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: my-binding`,
+			wantCount: 3,
+			wantKeys: []render.ResourceKey{
+				{APIVersion: "v1", Kind: "ServiceAccount", Namespace: "default", Name: "my-sa"},
+				{APIVersion: "rbac.authorization.k8s.io/v1", Kind: "ClusterRole", Name: "my-role"},
+				{APIVersion: "rbac.authorization.k8s.io/v1", Kind: "ClusterRoleBinding", Name: "my-binding"},
+			},
+		},
+		{
+			// Comment-only sections between resources should be skipped cleanly.
+			name: "comment-only sections are skipped",
+			input: `---
+# Source: mychart/templates/notes.txt
+# This is a notes file, not a resource
+---
+# Source: mychart/templates/deploy.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-deploy
+  namespace: default`,
+			wantCount: 1,
+			wantKeys: []render.ResourceKey{
+				{APIVersion: "apps/v1", Kind: "Deployment", Namespace: "default", Name: "my-deploy"},
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

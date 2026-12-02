@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os/exec"
+	"sort"
 	"strings"
 	"time"
 
@@ -125,12 +126,22 @@ func StabilityCheck(opts Options) error {
 }
 
 // ParseManifests splits multi-document YAML and unmarshals each document.
+// Helm prefixes every document section with a "# Source: <file>" comment line.
+// Leading comment and blank lines are stripped before unmarshalling so that
+// all resources in multi-template charts are captured, not just the first.
 func ParseManifests(raw string) (map[ResourceKey]map[string]interface{}, error) {
 	result := make(map[ResourceKey]map[string]interface{})
 	docs := strings.Split(raw, "\n---")
 	for _, doc := range docs {
 		doc = strings.TrimSpace(doc)
-		if doc == "" || strings.HasPrefix(doc, "#") {
+		if doc == "" {
+			continue
+		}
+		// Strip leading comment and blank lines (e.g. "# Source: chart/templates/foo.yaml").
+		// Without this, every document after the first is silently dropped because
+		// Helm inserts a "# Source:" annotation at the top of each section.
+		doc = stripLeadingComments(doc)
+		if doc == "" {
 			continue
 		}
 		var obj map[string]interface{}
@@ -144,6 +155,22 @@ func ParseManifests(raw string) (map[ResourceKey]map[string]interface{}, error) 
 		result[key] = obj
 	}
 	return result, nil
+}
+
+// stripLeadingComments removes leading comment and blank lines from a YAML
+// document section, leaving only the actual YAML content.
+func stripLeadingComments(s string) string {
+	lines := strings.Split(s, "\n")
+	start := 0
+	for start < len(lines) {
+		trimmed := strings.TrimSpace(lines[start])
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			start++
+		} else {
+			break
+		}
+	}
+	return strings.TrimSpace(strings.Join(lines[start:], "\n"))
 }
 
 // ScrubSecrets returns a new map with Secret .data and .stringData replaced by "[REDACTED]".
@@ -186,6 +213,7 @@ func normalizeKeys(m map[ResourceKey]map[string]interface{}) []string {
 	for k := range m {
 		keys = append(keys, k.String())
 	}
+	sort.Strings(keys)
 	return keys
 }
 
