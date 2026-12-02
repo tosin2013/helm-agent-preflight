@@ -6,7 +6,7 @@
 
 version: 0.1.0
 name: helm-agent-preflight
-displayName: Helm Agent Preflight
+displayName: "Helm Preflight — Offline Chart Qualification"
 createdAt: "2026-12-01T00:00:00Z"
 description: >-
   Offline Helm upgrade qualification with deterministic security checks.
