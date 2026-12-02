@@ -176,15 +176,21 @@ jobs:
 
       - name: Install plugin from local checkout
         run: |
-          # Install from the local directory. The install hook tries to
-          # download a release binary and exits 0 (not an error) if none
-          # exists. We then copy the locally built binary into the plugin
-          # bin directory so the helm preflight wrapper can find it.
+          # Install from the local directory. The install hook downloads
+          # the release binary when one exists. If not (pre-release or
+          # development), it exits 0 and we copy the locally built binary.
+          # Either way, helm preflight upgrade runs the same binary.
           helm plugin install .
           PLUGIN_BIN_DIR="$(helm env HELM_PLUGINS)/helm-agent-preflight/bin"
-          mkdir -p "$PLUGIN_BIN_DIR"
-          cp bin/preflight-linux-amd64 "$PLUGIN_BIN_DIR/preflight-linux-amd64"
-          chmod +x "$PLUGIN_BIN_DIR/preflight-linux-amd64"
+          BINARY="$PLUGIN_BIN_DIR/preflight-linux-amd64"
+          if [ ! -f "$BINARY" ]; then
+            mkdir -p "$PLUGIN_BIN_DIR"
+            cp bin/preflight-linux-amd64 "$BINARY"
+            chmod +x "$BINARY"
+            echo "Installed locally built binary (no release binary downloaded)"
+          else
+            echo "Using binary installed by hook: $BINARY"
+          fi
           helm plugin list | grep preflight
           helm preflight --help > /dev/null
 
