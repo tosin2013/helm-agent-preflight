@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The helm-agent-preflight Authors.
+#
+# Artifact Hub package metadata — Helm plugin listing.
+# https://artifacthub.io/docs/topics/repositories/helm-plugins/
+
+version: 0.1.0
+name: helm-agent-preflight
+displayName: Helm Agent Preflight
+createdAt: "2026-12-01T00:00:00Z"
+description: >-
+  Offline Helm upgrade qualification with deterministic security checks.
+  Diffs the baseline and candidate charts, evaluates the delta against Rego
+  policies, and emits a fingerprinted PASS/BLOCK/INDETERMINATE JSON report.
+  No cluster access required. Works on any laptop, in CI, or air-gapped.
+category: security
+license: Apache-2.0
+homeURL: https://github.com/tosin2013/helm-agent-preflight
+keywords:
+  - helm
+  - security
+  - policy
+  - rego
+  - preflight
+  - gitops
+  - rbac
+  - openshift
+  - argocd
+  - conftest
+links:
+  - name: Demo site and walkthroughs
+    url: https://tosin2013.github.io/helm-agent-preflight-demo
+  - name: Demo repository
+    url: https://github.com/tosin2013/helm-agent-preflight-demo
+  - name: Why preflight — not another linter
+    url: https://tosin2013.github.io/helm-agent-preflight-demo/helm-preflight-demo/1.0/why-preflight.html
+maintainers:
+  - name: Tosin Akinosho
+    email: ""
+provider:
+  name: Tosin Akinosho
+install: |
+  ```bash
+  helm plugin install https://github.com/tosin2013/helm-agent-preflight
+  ```
+
+  **Prerequisites**
+
+  | Tool | Minimum version |
+  |------|----------------|
+  | `helm` | 4.3.1 |
+  | `conftest` | 0.71.1 |
+
+  Install conftest:
+  ```bash
+  curl -fsSL https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz \
+    | tar -xz -C /usr/local/bin conftest
+  ```
+
+  Verify:
+  ```bash
+  helm plugin list | grep preflight
+  helm preflight --help
+  ```
+
+screenshots:
+  - title: AI-assisted qualification — BLOCK to PASS loop
+    url: https://raw.githubusercontent.com/tosin2013/helm-agent-preflight/main/demos/agent.gif
+  - title: Direct offline qualification — terminal output
+    url: https://raw.githubusercontent.com/tosin2013/helm-agent-preflight/main/demos/offline.gif
