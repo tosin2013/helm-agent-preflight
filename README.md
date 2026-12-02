@@ -1,5 +1,7 @@
 # helm-agent-preflight
 
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/helm-agent-preflight)](https://artifacthub.io/packages/search?repo=helm-agent-preflight)
+
 Offline Helm upgrade qualification with deterministic security checks.
 
 **Status:** Hackathon MVP (PRD v0.3)

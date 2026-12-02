@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The helm-agent-preflight Authors.
+#
+# Artifact Hub repository metadata — enables Verified Publisher status.
+# repositoryID is assigned by Artifact Hub after first indexing.
+# https://artifacthub.io/docs/topics/repositories/
+
+repositoryID: 0de4d3d2-9ac4-4909-93bd-61446273a2f0
+owners:
+  - name: Tosin Akinosho
